@@ -1,0 +1,1 @@
+{"name":"pulsagi-vault-crypto","private":true,"type":"module","version":"1.0.0","license":"MIT","engines":{"node":">=22"},"scripts":{"test":"node --test crypto.test.mjs"}}
