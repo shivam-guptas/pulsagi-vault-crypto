@@ -1,6 +1,6 @@
 # Pulsagi Vault cryptography — v2
 
-This MIT-licensed reference publishes the cryptographic source used by [Pulsagi Vault](https://vault.pulsagi.com/)'s current invitation-only beta. Version 2 is the only supported online and offline encryption format. Earlier v1 source is historical Git history, not a supported current format.
+This MIT-licensed reference publishes the cryptographic source used by [Pulsagi Vault](https://pulsagi.com/vault/)'s current invitation-only beta. Version 2 is the only supported online and offline encryption format. Earlier v1 source is historical Git history, not a supported current format.
 
 ## What is implemented
 
@@ -9,7 +9,7 @@ This MIT-licensed reference publishes the cryptographic source used by [Pulsagi 
 - Web Crypto non-extractable imported session keys; best-effort clearing of temporary byte buffers, not guaranteed erasure of JavaScript process memory.
 - Bounded v2 envelope validation and ciphertext-only synchronization. The current app does not deploy passkey/PRF unlock: the source module contains non-exposed experimental helpers, but the browser entrypoint exports only `checkV2`, `createVerifiedV2`, `unlockV2`, and `saveV2`. The online server rejects any nonempty passkey wraps.
 
-See the [security overview](https://vault.pulsagi.com/security) and [technical whitepaper](https://vault.pulsagi.com/security/whitepaper.md) for the format and threat model.
+See the [security overview](https://pulsagi.com/vault/security/) and [technical whitepaper](https://pulsagi.com/vault/security/whitepaper.md) for the format and threat model.
 
 ## Reproduce and test
 
@@ -39,4 +39,4 @@ The repository contains only cryptography reference code, pinned dependencies, r
 
 Hybrid post-quantum TLS is a separate browser-to-Cloudflare transport property on supported connections. It does not mean all connections or the vault as a whole are quantum-proof.
 
-Report suspected vulnerabilities privately through the [disclosure policy](https://vault.pulsagi.com/security/disclosure). License: MIT (see LICENSE).
+Report suspected vulnerabilities privately through the [disclosure policy](https://pulsagi.com/vault/security/disclosure/). License: MIT (see LICENSE).
