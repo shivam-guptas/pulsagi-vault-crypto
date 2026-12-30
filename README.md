@@ -1,38 +1,42 @@
-# Pulsagi Vault cryptography
+# Pulsagi Vault cryptography — v2
 
-MIT-licensed v1 client-side cryptography reference for [Pulsagi Vault](https://vault.pulsagi.com/).
-This small repository contains the encryption, decryption, KDF, envelope and record validation functions extracted from the browser application's source, with a copyright header and module exports added. It does not contain account credentials, backend source, production configuration, or customer records.
+This MIT-licensed reference publishes the cryptographic source used by [Pulsagi Vault](https://vault.pulsagi.com/)'s current invitation-only beta. Version 2 is the only supported online and offline encryption format. Earlier v1 source is historical Git history, not a supported current format.
 
-## Format
+## What is implemented
 
-- AES-256-GCM using Web Crypto, random 96-bit IV for each encryption and 128-bit authentication tag.
-- PBKDF2-HMAC-SHA-256 with 600,000 iterations and 128-bit random salt at vault creation or passphrase change.
-- Non-extractable key. AAD is the UTF-8 string `Pulsagi Vault envelope v1`.
-- Base64 salt, IV and ciphertext (including tag); v1 envelope fields: version, iterations, salt, iv, ciphertext.
-- See the [security overview](https://vault.pulsagi.com/security) and [technical whitepaper](https://vault.pulsagi.com/security/whitepaper.md) for exact format and limitations.
+- Argon2id v19, 64 MiB of memory (65,536 KiB), 3 passes, 4 lanes, a fresh 128-bit random salt and a 256-bit output used as an AES key-encryption key.
+- Random 256-bit vault data-encryption key, wrapped using AES-256-GCM and separately used to encrypt authenticated, validated records. Random 96-bit nonce per encryption; 128-bit authentication tag; domain-separated authenticated data.
+- Web Crypto non-extractable imported session keys; best-effort clearing of temporary byte buffers, not guaranteed erasure of JavaScript process memory.
+- Bounded v2 envelope validation and ciphertext-only synchronization. The current app does not deploy passkey/PRF unlock: the source module contains non-exposed experimental helpers, but the browser entrypoint exports only `checkV2`, `createVerifiedV2`, `unlockV2`, and `saveV2`. The online server rejects any nonempty passkey wraps.
 
-## Run the tests
+See the [security overview](https://vault.pulsagi.com/security) and [technical whitepaper](https://vault.pulsagi.com/security/whitepaper.md) for the format and threat model.
 
-Use Node.js 22 or newer; no third-party packages are needed.
+## Reproduce and test
+
+Use Node.js 24 or newer. The cryptographic library and bundler are pinned in the lockfile. The Noble Hashes MIT license is embedded in the generated bundle. This reference uses synthetic test fixtures only.
 
 ```sh
+npm ci
 npm test
+npm run verify
 ```
 
-Tests use synthetic data only and check encryption/decryption, random IVs, wrong passphrase and modified ciphertext rejection. Automated tests are not an independent security audit.
+`npm run build` regenerates `crypto-v2.js`; `npm run verify` checks byte-for-byte equality against the published worker. The worker is built from the same source entrypoint as the production worker.
 
-## Verify
+## Verify release fingerprints
 
-`release-hashes.txt` contains SHA-256 digests of the corresponding browser bundle and source extract. To verify this extract:
+`release-hashes.txt` lists SHA-256 fingerprints of the corresponding public browser app assets; the full private application is not included here. Verify the worker:
 
 ```sh
-sha256sum crypto-v1.js
+sha256sum crypto-v2.js
 ```
 
-Compare it with the entry for /security/crypto-v1.js. The matching website release publishes the same manifest. An unsigned hash is not proof that the server or deployment is uncompromised. The main Vault repository remains private and the public extract does not cover the entire app.
+Compare with the `/crypto-v2.js` entry in the [live release manifest](https://vault.pulsagi.com/security/release-hashes.txt). The public worker file is served at [vault.pulsagi.com/crypto-v2.js](https://vault.pulsagi.com/crypto-v2.js). Hashes are unsigned fingerprints, not signatures or proof the server is uncompromised.
 
-## Security
+## Scope and security
 
-The Vault is an invitation-only beta, not independently audited. Weak passphrases, malicious client code, compromised devices or browser extensions can expose secrets. A lost passphrase cannot be recovered by the service. Do not use real vault credentials to test this module.
+The repository contains only cryptography reference code, pinned dependencies, reproducible build tooling, and synthetic tests—not production configuration, authentication/backend source, secrets or customer records. The app is not independently audited; automated tests do not constitute an audit. A compromised device/browser, malicious delivered code, weak master passphrases or service compromise can expose secrets. Lost passphrases cannot be recovered.
 
-Report vulnerabilities privately via https://vault.pulsagi.com/security/disclosure. See LICENSE for the license of the source in this repository.
+Hybrid post-quantum TLS is a separate browser-to-Cloudflare transport property on supported connections. It does not mean all connections or the vault as a whole are quantum-proof.
+
+Report suspected vulnerabilities privately through the [disclosure policy](https://vault.pulsagi.com/security/disclosure). License: MIT (see LICENSE).
