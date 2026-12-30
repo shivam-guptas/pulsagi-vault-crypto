@@ -1,4 +1,4 @@
 # SHA-256, hexadecimal; unsigned, source release fingerprint only.
-f4116721265361c8495832cc95d2ed7db6aed335e5e7f9f63c19032b06af85c6  /vault.js
+155ef956e8f91adb857475b5a7c007f8c5b0dad3be7c6616d713233d0dcb80a8  /vault.js
 ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0  /qrcode-generator.mjs
 8ec81f85249ea3cd829e1edf0116862518ebbc944dbb29b2761bfe597d71e56d  /crypto-v2.js
